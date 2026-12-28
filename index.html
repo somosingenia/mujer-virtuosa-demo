@@ -141,6 +141,23 @@ h1 .l:nth-child(3)>span{animation-delay:.28s}
 .ph{overflow:hidden;border-radius:1.25rem;background:#F5EFE3;aspect-ratio:1}
 .ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
 @media(hover:hover){.item:hover .ph img{transform:scale(1.05)}}
+.ph{position:relative}
+.zoom{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:inherit;-webkit-tap-highlight-color:transparent}
+.zoom i{position:absolute;top:.6rem;right:.6rem;width:2.5rem;height:2.5rem;border-radius:50%;background:rgba(255,253,248,.94);box-shadow:0 2px 10px rgba(23,29,28,.18);display:grid;place-items:center;transition:transform .35s var(--ease),background .35s}
+.zoom svg{width:1.3rem;height:1.3rem;stroke:var(--teal);fill:none;stroke-width:2.2;stroke-linecap:round}
+@media(hover:hover){.zoom:hover i{transform:scale(1.1);background:#fff}}
+.zoom:focus-visible{outline-offset:-4px}
+html{scrollbar-gutter:stable}
+dialog.lb{margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;background:none;overflow:hidden;animation:none}
+dialog.lb[open]{display:grid;place-items:center;animation:none}
+dialog.lb::backdrop{background:transparent}
+.lb-bg{position:absolute;inset:0;background:rgba(23,29,28,.78)}
+.lb-card{position:relative;width:min(94vw,36rem);max-height:96vh;max-height:96svh;overflow:auto;padding:.6rem;border-radius:1.75rem}
+.lb-panel{position:absolute;inset:0;background:var(--crema);border-radius:1.75rem}
+.lb-img{position:relative;display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:1.25rem;background:#F5EFE3;transform-origin:0 0}
+.lb-info{position:relative;padding:.9rem .6rem .5rem;display:grid;gap:.35rem}
+.lb-info h4{font:400 clamp(1.3rem,5vw,1.7rem)/1.2 Marcellus,Georgia,serif;margin:0}
+.lb-x{position:absolute;z-index:2;top:1.15rem;right:1.15rem;width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:rgba(255,253,248,.94);box-shadow:0 2px 10px rgba(23,29,28,.18);font:400 1.7rem/1 Nunito Sans,sans-serif;color:var(--tinta);cursor:pointer;display:grid;place-items:center}
 .item h4{font:400 clamp(1.1rem,3.6vw,1.35rem)/1.2 Marcellus,Georgia,serif;margin:.55rem 0 0}
 .price{font-weight:700;margin-top:auto;padding-top:.15rem}
 .item .btn{min-height:2.9rem;padding:.5rem .75rem;margin-top:.35rem}
@@ -313,6 +330,7 @@ input[type=text],textarea{width:100%;font:400 1rem "Nunito Sans",sans-serif;padd
 <div class="legal"><span>Demostración: los precios y el stock son de ejemplo.</span><span>Desarrollado por <span style="font-family:Montserrat,sans-serif;font-weight:300">iNGEN<b style="font-weight:700">IA</b></span></span></div>
 </div></footer>
 
+<dialog id="lb" class="lb" aria-label="Foto ampliada"><div class="lb-bg"></div><div class="lb-card"><div class="lb-panel"></div><button type="button" class="lb-x" id="lbx" aria-label="Cerrar foto">&times;</button><img class="lb-img" id="lbimg" alt=""><div class="lb-info" id="lbinfo"></div></div></dialog>
 <dialog id="cart" aria-labelledby="ct">
 <div class="head"><h2 id="ct">Tu pedido</h2><button class="x" type="button" id="close" aria-label="Cerrar">×</button></div>
 <div id="lines"></div>
@@ -368,7 +386,7 @@ let cart={};
 try{cart=JSON.parse(localStorage.getItem("mv-cart"))||{}}catch(e){}
 for(const k in cart){const x=P.find(p=>p.id==k);if(!x||!x.s||!(cart[k]>0))delete cart[k]}
 const add=p=>`<button type="button" class="btn" data-add="${p.id}" aria-label="${p.s?"Agregar "+p.n:p.n+" sin stock"}" ${p.s?"":"disabled"}>${p.s?"Agregar":"Sin stock"}</button>`;
-const card=(p,i)=>`<article class="item"><div class="ph"><img src="img/${p.img}.webp" alt="${p.n}" width="720" height="720" decoding="async"${i>1?' loading="lazy"':''}></div><h4>${p.n}</h4><div class="price">${money(p.p)}</div>${add(p)}</article>`;
+const card=(p,i)=>`<article class="item"><div class="ph"><img src="img/${p.img}.webp" alt="${p.n}" width="720" height="720" decoding="async"${i>1?' loading="lazy"':''}><button type="button" class="zoom" data-zoom="${p.id}" aria-label="Ampliar foto: ${p.n}"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></i></button></div><h4>${p.n}</h4><div class="price">${money(p.p)}</div>${add(p)}</article>`;
 $("cats").innerHTML=C.map(c=>`<div class="cat" id="cat-${c.k}" data-c="${c.k}"><h3>${c.n}</h3>${c.d?`<p>${c.d}</p>`:""}<div class="grid">${P.filter(p=>p.c===c.k).map(card).join("")}</div></div>`).join("");
 $("chips").innerHTML=[{k:"todo",n:"Todo"},...C].map((c,i)=>`<button type="button" class="chip" data-chip="${c.k}" aria-pressed="${i===0}">${c.n}</button>`).join("");
 function pick(k){
@@ -396,8 +414,38 @@ function link(){
  const msg=["Hola Jimena, quiero hacer este pedido:",...items,"Total: "+money(t),name&&"Nombre: "+name,note&&"Comentarios: "+note].filter(Boolean).join("\n");
  $("send").href="https://wa.me/5493425788355?text="+encodeURIComponent(msg);
 }
+let lbFrom=null,lbBusy=false;
+const EZ="cubic-bezier(.22,1,.36,1)";
+function lbMove(th,out){
+ const lb=$("lb"),card=lb.querySelector(".lb-card"),img=$("lbimg"),cr=card.getBoundingClientRect(),to=img.getBoundingClientRect();
+ const o={duration:out?420:700,easing:EZ,fill:"both"},d=out?"reverse":"normal";
+ const ins=`inset(${th.top-cr.top}px ${cr.right-th.right}px ${cr.bottom-th.bottom}px ${th.left-cr.left}px round 1.25rem)`;
+ const a=[lb.querySelector(".lb-bg").animate([{opacity:0},{opacity:1}],{...o,direction:d}),
+  lb.querySelector(".lb-panel").animate([{clipPath:ins},{clipPath:"inset(0 0 0 0 round 1.75rem)"}],{...o,direction:d}),
+  img.animate([{transform:`translate(${th.left-to.left}px,${th.top-to.top}px) scale(${th.width/to.width})`},{transform:"none"}],{...o,direction:d}),
+  $("lbinfo").animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{...o,duration:out?200:500,delay:out?0:260,direction:d}),
+  $("lbx").animate([{opacity:0},{opacity:1}],{...o,duration:300,delay:out?0:380,direction:d})];
+ return Promise.all(a.map(x=>x.finished));
+}
+function openLb(id,btn){
+ const p=P.find(x=>x.id==id);if(!p||lbBusy)return;
+ const lb=$("lb"),img=$("lbimg"),th=btn.parentNode.querySelector("img").getBoundingClientRect();
+ lbFrom=btn;img.src="img/"+p.img+".webp";img.alt=p.n;
+ $("lbinfo").innerHTML=`<h4>${p.n}</h4><div class="price">${money(p.p)}</div>${add(p)}`;
+ lb.showModal();document.documentElement.style.overflow="hidden";
+ if(!calm){lbBusy=true;lbMove(th,false).then(()=>{lbBusy=false}).catch(()=>{lbBusy=false})}
+}
+function closeLb(){
+ const lb=$("lb");if(!lb.open||lbBusy)return;
+ const fin=()=>{lb.close();document.documentElement.style.overflow="";lb.getAnimations({subtree:true}).forEach(a=>a.cancel());lbBusy=false;if(lbFrom)lbFrom.focus({preventScroll:true})};
+ if(calm||!lbFrom){fin();return}
+ lbBusy=true;lbMove(lbFrom.parentNode.querySelector("img").getBoundingClientRect(),true).then(fin).catch(fin);
+}
+$("lb").addEventListener("cancel",e=>{e.preventDefault();closeLb()});
+$("lb").addEventListener("click",e=>{if(!e.target.closest(".lb-card")||e.target.closest("#lbx")||e.target.id==="lbimg"||e.target.classList.contains("lb-panel"))closeLb()});
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.zoom){openLb(b.dataset.zoom,b);return}
  if(b.dataset.chip){pick(b.dataset.chip);return}
  if(b.dataset.add){cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;render();b.textContent="Agregado";setTimeout(()=>b.textContent="Agregar",1000)}
  else if(b.dataset.q){const k=b.dataset.q;cart[k]+=+b.dataset.d;if(cart[k]<1)delete cart[k];render()}
