@@ -111,6 +111,10 @@ h1 .l:nth-child(3)>span{animation-delay:.28s}
 .chap img{display:block;width:100%;height:100%;object-fit:cover}
 .chap h2{margin:1.5rem 0 .75rem}
 .chap p{max-width:26rem;margin-bottom:1.5rem}
+.chap:nth-child(2){background:var(--mostaza)}
+.story.stack .chap{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:5rem 0 2rem}
+.story.stack .chap:first-child{background:var(--rosa)}
+.story.stack .chap:nth-child(2){border-radius:1.75rem 1.75rem 0 0;box-shadow:0 -14px 30px rgba(23,29,28,.14)}
 .story.pin{height:260vh}
 .story.pin .hold{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .story.pin .chap{position:absolute;inset:0;display:flex;align-items:center;padding:5rem 0 1.5rem}
@@ -420,6 +424,8 @@ function measure(){
  // si la letra es muy grande y no entra en pantalla, se muestra sin fijar
  story.classList.toggle("pin",wide);
  if(wide&&chaps.some(c=>c.firstElementChild.offsetHeight>innerHeight-90))story.classList.remove("pin");
+ // en pantallas chicas: la segunda tarjeta tapa a la primera, si el texto entra en pantalla
+ story.classList.toggle("stack",!calm&&!story.classList.contains("pin")&&chaps.every(c=>c.firstElementChild.offsetHeight<=innerHeight-110));
  const dist=0;
  const d=document.documentElement;
  m={h:innerHeight,max:d.scrollHeight-innerHeight,dist,story:top_(story),storyH:story.offsetHeight,shop:top_(shop),say:top_($("say")),sayH:$("say").offsetHeight,path:top_($("path")),pathH:$("path").offsetHeight,hero:$("inicio").offsetHeight,wide};
