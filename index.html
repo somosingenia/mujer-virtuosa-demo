@@ -199,6 +199,7 @@ footer .row{justify-content:center}
 
 /* carrito */
 dialog{margin:0 0 0 auto;width:min(28rem,100%);max-width:100%;height:100%;max-height:100%;border:0;padding:max(16px,env(safe-area-inset-top)) 20px 32px;background:var(--crema);color:var(--tinta);overflow-x:hidden}
+.hint{margin-top:.75rem;font-size:.95rem;color:#4a4a4a}
 dialog[open]{animation:in .45s var(--ease)}
 @keyframes in{from{transform:translateX(100%)}}
 dialog::backdrop{background:rgba(23,29,28,.55)}
@@ -314,8 +315,8 @@ input[type=text],textarea{width:100%;font:400 1rem "Nunito Sans",sans-serif;padd
 <p style="font-size:1.3rem;margin-top:1rem"><b id="total"></b></p>
 <div id="form">
 <label for="name">Tu nombre</label><input type="text" id="name" autocomplete="name">
-<div class="opts" role="radiogroup" aria-label="Entrega"><label><input type="radio" name="d" value="Retiro en Recreo" checked> Retiro en Recreo</label><label><input type="radio" name="d" value="Envío"> Necesito envío</label></div>
 <label for="note">Color, tela o localidad</label><textarea id="note" rows="3"></textarea>
+<p class="hint">La entrega la coordinamos por WhatsApp.</p>
 <a class="btn" id="send" target="_blank" rel="noopener" style="width:100%;margin-top:1rem">Enviar pedido por WhatsApp</a>
 </div>
 </dialog>
@@ -388,7 +389,7 @@ function link(){
  let t=0;
  const items=Object.entries(cart).map(([id,q])=>{const p=P.find(x=>x.id==id);t+=q*p.p;return `• ${q} x ${p.n}: ${money(q*p.p)}`});
  const name=$("name").value.trim(),note=$("note").value.trim();
- const msg=["Hola Jimena, quiero hacer este pedido:",...items,"Total: "+money(t),"Entrega: "+document.querySelector("input[name=d]:checked").value,name&&"Nombre: "+name,note&&"Comentarios: "+note].filter(Boolean).join("\n");
+ const msg=["Hola Jimena, quiero hacer este pedido:",...items,"Total: "+money(t),name&&"Nombre: "+name,note&&"Comentarios: "+note].filter(Boolean).join("\n");
  $("send").href="https://wa.me/5493425788355?text="+encodeURIComponent(msg);
 }
 document.addEventListener("click",e=>{
