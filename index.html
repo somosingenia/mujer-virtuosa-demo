@@ -200,6 +200,8 @@ details{background:var(--crema);border-radius:1.5rem;padding:0 clamp(1rem,3vw,1.
 summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.25rem 0;font:400 1.35rem/1.35 Marcellus,serif}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";flex:none;width:44px;height:44px;border-radius:50%;background:var(--mostaza);display:flex;align-items:center;justify-content:center;font:400 26px/1 "Nunito Sans",sans-serif;transition:transform .35s var(--ease),background-color .25s,color .25s}
+details.closing summary::after{transform:none!important;background:var(--mostaza)!important;color:inherit!important}
+details{overflow:hidden}
 details[open] summary::after{transform:rotate(45deg);background:var(--magenta);color:#fff}
 details p{padding-bottom:1.5rem;max-width:34rem}
 
@@ -501,6 +503,20 @@ addEventListener("resize",()=>{if(innerWidth===W&&Math.abs(innerHeight-H)<140&&W
 addEventListener("load",measure);
 if("ResizeObserver" in window){let bh=0;new ResizeObserver(()=>{const n=document.body.offsetHeight;if(Math.abs(n-bh)>2){bh=n;clearTimeout(rt);rt=setTimeout(measure,100)}}).observe(document.body)}if(document.fonts)document.fonts.ready.then(measure);
 all("details").forEach(d=>d.addEventListener("toggle",measure));
+all("details").forEach(d=>{
+ const sm=d.querySelector("summary"),p=d.querySelector("p");let run=0;
+ sm.addEventListener("click",e=>{
+  if(calm)return;e.preventDefault();
+  const id=++run,h0=d.offsetHeight,opening=!d.open,ez="cubic-bezier(.22,1,.36,1)";
+  d.getAnimations({subtree:true}).forEach(x=>x.cancel());
+  if(opening)d.open=true;else d.classList.add("closing");
+  const h1=opening?d.offsetHeight:sm.offsetHeight;
+  const an=d.animate([{height:h0+"px"},{height:h1+"px"}],{duration:opening?720:480,easing:ez});
+  p.animate(opening?[{opacity:0,transform:"translateY(-10px)"},{opacity:1,transform:"none"}]:[{opacity:1},{opacity:0}],{duration:opening?520:220,delay:opening?160:0,easing:ez,fill:"both"});
+  const end=()=>{if(id!==run)return;if(!opening)d.open=false;d.classList.remove("closing");p.getAnimations().forEach(x=>x.cancel());measure()};
+  an.finished.then(end).catch(()=>{});
+ });
+});
 measure();
 
 if("IntersectionObserver" in window){
